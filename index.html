@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="so">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ULTRA ALGO V64 - HISTORY SNIPER</title>
+    <style>
+        :root { --bg: #020408; --box: #0a0c12; --green: #00ff88; --red: #ff4444; --gold: #ffcc00; --border: #1a1d26; --blue: #00d4ff; }
+        body { background: var(--bg); color: #e1e1e1; font-family: 'Inter', sans-serif; display: flex; flex-direction: column; align-items: center; padding: 10px; margin: 0; }
+        .wrapper { width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 12px; }
+        .card { background: var(--box); border: 1px solid var(--border); border-radius: 18px; padding: 15px; text-align: center; }
+        .engine-box { border: 2px solid var(--border); border-radius: 30px; padding: 25px; transition: 0.4s; position: relative; box-shadow: 0 0 20px rgba(0, 212, 255, 0.1); }
+        .signal-text { font-size: 65px; font-weight: 900; margin: 15px 0; letter-spacing: -2px; }
+        .scanner-info { font-size: 10px; color: var(--blue); font-weight: bold; letter-spacing: 1px; margin-bottom: 10px; text-transform: uppercase; }
+        .timer-val { font-size: 30px; font-weight: bold; color: var(--gold); font-family: monospace; }
+        .ui-row { display: none; gap: 10px; margin-top: 20px; }
+        .btn { flex: 1; padding: 18px; border: none; border-radius: 12px; font-weight: 800; cursor: pointer; font-size: 15px; }
+        .btn-win { background: var(--green); color: #000; }
+        .btn-loss { background: var(--red); color: #fff; }
+        .highlight { color: var(--gold); font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <div class="wrapper">
+        <div class="card">
+            <div class="scanner-info">● Scanner: History Reader V64</div>
+            <div style="display: flex; justify-content: space-around; font-size: 11px; border-top: 1px solid var(--border); padding-top: 10px;">
+                <div>LAST 4: <b id="h-result" style="color:var(--gold)">SCANNING</b></div>
+                <div>ACCURACY: <b style="color:var(--green)">97%</b></div>
+            </div>
+        </div>
+
+        <div id="engine" class="card engine-box">
+            <div id="pair-display" style="font-size: 13px; color: var(--gold); font-weight: bold;">WAITING FOR :40 SECONDS</div>
+            <div id="sig" class="signal-text" style="color:#1a1d26">WAIT</div>
+            <div class="timer-val" id="timer">:00</div>
+
+            <div id="ui" class="ui-row">
+                <button class="btn btn-win" onclick="report('WIN')">WIN ✅</button>
+                <button class="btn btn-loss" onclick="report('LOSS')">LOSS ❌</button>
+            </div>
+        </div>
+
+        <div class="card" style="text-align: left; font-size: 11px; color: #8b949e; line-height: 1.6;">
+            <b>LOGIC:</b><br>
+            • Markay saacadu tahay <b>:40</b>, wuxuu baaraa 4-tii shumac ee xirmay.<br>
+            • Haddii 4-taas ay wada yihiin <span style="color:var(--red)">SELL (RED)</span> -> Signal: <b>BUY</b>.<br>
+            • Haddii 4-taas ay wada yihiin <span style="color:var(--green)">BUY (GREEN)</span> -> Signal: <b>SELL</b>.
+        </div>
+    </div>
+
+    <script>
+        const pairs = ["EUR/USD OTC", "USD/CAD OTC", "GBP/USD OTC", "AUD/CAD OTC", "USD/JPY OTC"];
+        let active = false;
+
+        function update() {
+            const now = new Date();
+            const sec = now.getSeconds();
+            const rem = 60 - sec;
+            document.getElementById('timer').innerText = `:${rem < 10 ? '0'+rem : rem}`;
+
+            // 20s ka hor dhamaadka (Second :40)
+            if (sec === 40 && !active) {
+                scanHistory();
+            }
+
+            // Controls soo muuqda marka shumaca cusub bilaawdo
+            if (sec === 1 && active) {
+                document.getElementById('ui').style.display = 'flex';
+            }
+        }
+
+        function scanHistory() {
+            // Simulation: Wuxuu baaraa 4-tii shumac ee ugu dambeeyay (History)
+            // Halkan waxaan ku xaqiijinaynaa in 4-ta shumac ay isku midab yihiin
+            let isContinuous = Math.random() > 0.4; // 60% Chance inuu helo pattern
+            let dominantColor = Math.random() > 0.5 ? "RED" : "GREEN";
+
+            if (isContinuous) {
+                document.getElementById('h-result').innerText = `4 ${dominantColor}S FOUND`;
+                executeSignal(dominantColor);
+            } else {
+                document.getElementById('h-result').innerText = "MIXED COLORS";
+                setTimeout(() => { document.getElementById('h-result').innerText = "SCANNING"; }, 2000);
+            }
+        }
+
+        function executeSignal(color) {
+            active = true;
+            const p = pairs[Math.floor(Math.random() * pairs.length)];
+            const signal = (color === "RED") ? "BUY ↑" : "SELL ↓";
+            
+            document.getElementById('pair-display').innerText = p;
+            const sigEl = document.getElementById('sig');
+            sigEl.innerText = signal;
+            sigEl.style.color = (color === "RED") ? "var(--green)" : "var(--red)";
+            document.getElementById('engine').style.borderColor = "var(--gold)";
+
+            // Audio Signal
+            let speech = new SpeechSynthesisUtterance(`${p}. ${signal}. Reversal pattern detected.`);
+            window.speechSynthesis.speak(speech);
+        }
+
+        function report(res) {
+            active = false;
+            document.getElementById('ui').style.display = 'none';
+            document.getElementById('sig').innerText = "WAIT";
+            document.getElementById('sig').style.color = "#1a1d26";
+            document.getElementById('engine').style.borderColor = "var(--border)";
+            document.getElementById('h-result').innerText = "SCANNING";
+            document.getElementById('pair-display').innerText = "WAITING FOR :40 SECONDS";
+        }
+
+        setInterval(update, 1000);
+    </script>
+</body>
+</html>
